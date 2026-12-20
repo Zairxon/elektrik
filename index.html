@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<title>Elektrik</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme='light';try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('elektrik.v1')).theme||'light'}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M13.5 3L6 13.5h5L10 21l7.5-10.5h-5z"/></svg></span><span>Elektrik</span></div>
+  <div class="today" id="todayLabel"></div>
+</header>
+<div id="updateBar" class="update-bar hidden">
+  <span data-t="updateAvailable"></span>
+  <button class="btn small" id="updateBtn" data-t="updateNow"></button>
+</div>
+<main id="view"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="objects"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M12.8 10l-2.6 4h3.6l-2.6 4"/></svg><span data-t="tabObjects"></span></button>
+  <button data-tab="days"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg><span data-t="tabDays"></span></button>
+  <button data-tab="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.7-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.5M18 14.5c2 .8 3 2.7 3 5.5"/></svg><span data-t="tabStudents"></span></button>
+  <button data-tab="price"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span data-t="tabPrice"></span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-t="tabSettings"></span></button>
+</nav>
+<button class="fab" id="fab" aria-label="+">+</button>
+<div id="layer"></div>
+<div id="toast" class="toast"></div>
+<script src="i18n.js"></script>
+<script src="ui-base.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

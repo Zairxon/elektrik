@@ -1,0 +1,69 @@
+name: APK
+
+# Сборка APK на серверах GitHub при каждом пуше в main (и вручную: Actions → Run workflow).
+# Готовый файл: Releases → latest → elektrik.apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Зависимости
+        working-directory: apk
+        run: npm install --no-audit --no-fund
+
+      - name: Иконки из icon.svg
+        run: |
+          sudo apt-get install -y -qq librsvg2-bin >/dev/null
+          mkdir -p apk/assets
+          rsvg-convert -w 1024 -h 1024 icon.svg -o apk/assets/icon-only.png
+          rsvg-convert -w 1024 -h 1024 apk/icon-fg.svg -o apk/assets/icon-foreground.png
+          rsvg-convert -w 1024 -h 1024 apk/icon-bg.svg -o apk/assets/icon-background.png
+
+      - name: Папка www и проект Android
+        working-directory: apk
+        run: |
+          node prepare-www.cjs
+          npx cap add android
+          node setup.cjs
+          npx capacitor-assets generate --android --assetPath assets --splashBackgroundColor '#f3f4f6' --splashBackgroundColorDark '#f3f4f6'
+          npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Ключ подписи и сборка
+        working-directory: apk/android
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          echo "$KS_B64" | base64 -d > app/elektrik.keystore
+          VER=$(grep -o '"version":"[0-9.]*"' ../../version.json | grep -o '[0-9][0-9.]*')
+          echo "APK_VERSION=$VER" >> "$GITHUB_ENV"
+          chmod +x gradlew
+          APK_BUILD=${{ github.run_number }} APK_VERSION=$VER ./gradlew assembleRelease --no-daemon
+
+      - name: Обновить релиз latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp apk/android/app/build/outputs/apk/release/app-release.apk elektrik.apk
+          NOTES="Версия ${APK_VERSION}. Собрано: $(date '+%Y-%m-%d %H:%M') UTC, коммит ${GITHUB_SHA::7}. Скачайте elektrik.apk на телефон и установите. Обновление ставится поверх, данные сохраняются."
+          gh release delete latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create latest elektrik.apk --target "${GITHUB_SHA}" --title "Elektrik ${APK_VERSION} (APK)" --latest --notes "$NOTES"
